@@ -74,24 +74,24 @@ Lo hizo Eugenio con Claude entre el 17-11 y el 30-11-2026. Paso a paso de la ins
 - **El plan NO está cargado**: 0 tareas y solo existe el cargo «Contador». Diciembre se abrió (medición desde el 01-12) con 0 tareas. Noviembre no está abierto.
 
 **Lo que pidió Karla el 30-11-2026 y falta hacer** (requiere que ella entregue tres cosas)
-1. Cargar la planificación definitiva con `cargar_plan --crear-cargos`: ella entrega el Excel «Planificación vigente» (unas 213 tareas; el del repositorio da 206). El Excel tiene datos reales: subirlo con `scp` a `/root/` y **borrarlo después**; nunca al repositorio.
+1. Cargar la planificación definitiva con `cargar_plan --crear-cargos`. **Ya está en el repositorio** (01-12-2026, sin nombres de personas): `docs/datos/Planificacion_vigente_2026-12.xlsx`. Probado en local con base vacía: 213 tareas, 0 por revisar, crea 11 cargos (4 del equipo + 7 externos); «Contador» ya existe. No hace falta `scp`.
 2. Pasar su usuario de administrador a **GERENTE con cargo «Gerente AyF»** y poner a cada una de las 3 personas en su perfil y cargo (Jefa de Control, Contador Senior, Analista Contable o Contador): **ella debe decir quién es quién**. Una persona por cargo: si dos personas comparten cargo, la app se salta todas sus tareas (aviso «más de una persona»).
 3. Cargos vigentes desde antes de la medición: el Mantenedor deja el cargo vigente **desde el día en que se crea o edita** y no tiene campo de fecha; si en alguna fecha del mes el cargo no tiene persona, la tarea completa se salta (aviso «Sin persona responsable»). El script de abajo los deja desde el 01-01-2026.
 4. Dar clave a las 3 personas con `recuperar_acceso USUARIO` (entregarla en privado; que la cambien en «Cambiar mi clave»).
-5. **Decisión de Karla sobre noviembre:** la gracia acordada terminó el 22-11. Si se abre noviembre desde el 01-11, lo del 01 al 29-11 queda atrasado de inmediato. Opciones: desde el 01-11 con una gracia nueva (`--inicio-uso` y `--dias-de-gracia`, o `configurar_gracia`), o medir solo desde el 30-11/01-12.
-6. Después: reabrir diciembre y abrir noviembre (pantalla «Abrir mes»: crea solo lo que falta y no duplica), repetir `verificar_respaldo` con datos y completar la lista G3.
+5. **Noviembre — DECIDIDO (01-12-2026): opción b, no se abre noviembre; se mide solo desde el 01-12-2026.** Antes decía: **Decisión de Karla sobre noviembre:** la gracia acordada terminó el 22-11. Si se abre noviembre desde el 01-11, lo del 01 al 29-11 queda atrasado de inmediato. Opciones: desde el 01-11 con una gracia nueva (`--inicio-uso` y `--dias-de-gracia`, o `configurar_gracia`), o medir solo desde el 30-11/01-12.
+6. Después: reabrir diciembre (pantalla «Abrir mes»: crea solo lo que falta y no duplica; noviembre no se abre), repetir `verificar_respaldo` con datos y completar la lista G3.
 
 **Orden de comandos en el servidor** (siempre en `/srv/planificacion/app`)
 ```bash
 sudo deploy/manage.sh respaldar
 sudo -u planificacion git pull --ff-only                       # trae deploy/herramientas (no hace falta reiniciar)
 sudo deploy/manage.sh shell < deploy/herramientas/diagnostico_cuentas.py     # solo lee
-sudo deploy/manage.sh cargar_plan /root/plan.xlsx --crear-cargos              # vista previa
-sudo deploy/manage.sh cargar_plan /root/plan.xlsx --crear-cargos --aplicar --confirmo-desactivar
+sudo deploy/manage.sh cargar_plan docs/datos/Planificacion_vigente_2026-12.xlsx --crear-cargos   # vista previa
+sudo deploy/manage.sh cargar_plan docs/datos/Planificacion_vigente_2026-12.xlsx --crear-cargos --aplicar --confirmo-desactivar
 cp deploy/herramientas/corregir_perfiles.py /root/ && nano /root/corregir_perfiles.py   # completar ADMIN y PERSONAS
 sudo deploy/manage.sh shell < /root/corregir_perfiles.py       # APLICAR = False (prueba); luego True
 sudo deploy/manage.sh recuperar_acceso USUARIO                 # por cada persona sin clave
-rm /root/plan.xlsx /root/corregir_perfiles.py
+rm /root/corregir_perfiles.py
 ```
 Ojo: `manage.py shell < archivo` funciona en Linux, no en Windows (para probar en local usar `shell -c "$(cat archivo)"`).
 
