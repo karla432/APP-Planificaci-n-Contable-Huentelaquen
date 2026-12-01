@@ -36,7 +36,7 @@ Karla Meneses, Gerente de Administración y Finanzas de Hacienda Huentelauquén.
 Hecho y con pruebas (726): Planificación 2.0 cargada, matriz con hitos/dependencias/techo, **Excel «Planificación vigente» descargable y recargable**, tareas trimestrales y anuales, **cualquier persona del equipo puede cambiar quién ejecuta una tarea** (DEC-41), mejoras de visibilidad de las listas de tareas, **segundo factor (TOTP) para Gerente y administrador** (DEC-42), **cambiar mi clave**, y los comandos de operación `crear_usuario`, `recuperar_acceso`, `verificar_bitacora`, `respaldar`, `verificar_respaldo` y `cargar_plan`. Kit de despliegue en `deploy/` y guía en `docs/f1/08_guia_de_despliegue.md` (para Eugenio).
 Rama de trabajo: `claude/peaceful-ride-ysf0iw`.
 
-**Producción: NO está aprobada ni hecha.** Karla pidió (17-11-2026) dejar todo listo para que Eugenio despliegue ese mismo día, con fecha de comienzo 01-11-2026. Falta: la aprobación escrita de Karla (G3) y la de Eugenio, y la lista de aceptación de la sección 7 de la guía, que solo se comprueba en el servidor real. Nada del kit de despliegue se ha probado en un servidor.
+**Producción: instalada en el servidor, pero el plan aún no está cargado (ver «Servidor: estado al 01-12-2026» más abajo).** Karla pidió (17-11-2026) dejar todo listo para desplegar, con fecha de comienzo 01-11-2026. La lista de aceptación de la sección 7 de la guía sigue pendiente.
 
 **Respuestas del 17-11-2026 (DEC-43):** cargo «Contador» para la persona nueva; tareas anuales en enero; inventario trimestral desde marzo; medición desde el 01-11 con 3 semanas de gracia (01-11 al 22-11-2026, confirmado por Karla; nada cuenta como atrasado en ese período).
 **Pendiente:** la aprobación G3 de Karla y de Eugenio; y la prueba del kit en el servidor.
@@ -56,3 +56,46 @@ Exportar de vuelta el mismo formato de tres hojas; tabla de «lo que se acumula 
 - `docs/herramientas/construir_documentos.sh`: genera los PDF y Word de ambos (requiere pandoc y Playwright/Chromium).
 - Corregido al revisar la documentación: `cargar_plan --crear-cargos` (base nueva), `crear_usuario --desde`, y el enlace «Salir» de la pantalla del segundo factor (era 405).
 - Pendiente para Eugenio (ver sección 13.2 de la documentación técnica): `/admin/` publicado sin segundo factor, cuentas del Mantenedor sin clave, `qrcode` fuera del lock, README y algunos `docs/f1` desactualizados.
+
+## Servidor: estado al 01-12-2026 (para la sesión que siga con Eugenio)
+Lo hizo Eugenio con Claude entre el 17-11 y el 30-11-2026. Paso a paso de la instalación: `deploy/README_DESPLIEGUE.md`. Nada de esto guarda claves ni nombres reales: los usuarios se nombran por su rol.
+
+**Instalado y comprobado**
+- VPS compartido con el Arqueo de Caja (Ubuntu 22.04, 1 vCPU, 2 GB). La app vive en `/srv/planificacion` (usuario de sistema `planificacion`), servicio `planificacion` con gunicorn en `127.0.0.1:8002` y 2 workers, variables en `/etc/planificacion/planificacion.env`. El Arqueo no se tocó (sigue en el 8001).
+- Python 3.12 instalado aparte con el repositorio `deadsnakes`: Django 6.1 no corre en el Python 3.10 de Ubuntu 22.04. El `python3` del sistema sigue siendo 3.10.
+- HTTPS en `planificacion.finanzashuentelauquen.cl` (Let's Encrypt, vence el 24-02-2027, se renueva solo). `/admin/` cerrado con 404 en nginx. `check --deploy` deja solo W021 (a propósito).
+- **DNS movido a Cloudflare el 26-11-2026** (servidores `diana` y `piotr.ns.cloudflare.com`; el dominio está inscrito en NIC Chile). Motivo: los DNS de Haulmer bloqueaban a Let's Encrypt y ni el certificado nuevo ni la renovación del Arqueo funcionaban. Registros: `@`, `arqueo` y `planificacion` → IP del servidor, todos en **«Solo DNS» (nube gris)**. No activar el proxy (nube naranja) ni «solo permitir IPs de Cloudflare»: bloquearía a los usuarios. La zona antigua de Haulmer quedó intacta (volver atrás = poner de nuevo `ns1/ns2.dns-premium.net` en NIC Chile).
+- Respaldo diario propio a las 03:15 (`planificacion-respaldo.timer`) y `verificar_respaldo` OK, **pero con la base vacía**: repetirlo con datos reales para G3.
+- La base del Arqueo era legible para cualquier usuario del servidor; se dejó en 640 (sin afectar al Arqueo).
+
+**Cuentas y datos en el servidor (30-11-2026)**
+- 2 administradores creados por consola: Eugenio y la Gerente (Karla). Todos los administradores y gerentes tienen segundo factor; si alguien no lo registró, `recuperar_acceso USUARIO --reiniciar-2fa` y en su siguiente ingreso la app le muestra la clave (no hay QR porque `qrcode` no está en el lock).
+- 3 personas creadas por Karla desde el Mantenedor, **todas con cargo «Contador» desde el 27-11-2026 y sin clave**.
+- **El plan NO está cargado**: 0 tareas y solo existe el cargo «Contador». Diciembre se abrió (medición desde el 01-12) con 0 tareas. Noviembre no está abierto.
+
+**Lo que pidió Karla el 30-11-2026 y falta hacer** (requiere que ella entregue tres cosas)
+1. Cargar la planificación definitiva con `cargar_plan --crear-cargos`: ella entrega el Excel «Planificación vigente» (unas 213 tareas; el del repositorio da 206). El Excel tiene datos reales: subirlo con `scp` a `/root/` y **borrarlo después**; nunca al repositorio.
+2. Pasar su usuario de administrador a **GERENTE con cargo «Gerente AyF»** y poner a cada una de las 3 personas en su perfil y cargo (Jefa de Control, Contador Senior, Analista Contable o Contador): **ella debe decir quién es quién**. Una persona por cargo: si dos personas comparten cargo, la app se salta todas sus tareas (aviso «más de una persona»).
+3. Cargos vigentes desde antes de la medición: el Mantenedor deja el cargo vigente **desde el día en que se crea o edita** y no tiene campo de fecha; si en alguna fecha del mes el cargo no tiene persona, la tarea completa se salta (aviso «Sin persona responsable»). El script de abajo los deja desde el 01-01-2026.
+4. Dar clave a las 3 personas con `recuperar_acceso USUARIO` (entregarla en privado; que la cambien en «Cambiar mi clave»).
+5. **Decisión de Karla sobre noviembre:** la gracia acordada terminó el 22-11. Si se abre noviembre desde el 01-11, lo del 01 al 29-11 queda atrasado de inmediato. Opciones: desde el 01-11 con una gracia nueva (`--inicio-uso` y `--dias-de-gracia`, o `configurar_gracia`), o medir solo desde el 30-11/01-12.
+6. Después: reabrir diciembre y abrir noviembre (pantalla «Abrir mes»: crea solo lo que falta y no duplica), repetir `verificar_respaldo` con datos y completar la lista G3.
+
+**Orden de comandos en el servidor** (siempre en `/srv/planificacion/app`)
+```bash
+sudo deploy/manage.sh respaldar
+sudo -u planificacion git pull --ff-only                       # trae deploy/herramientas (no hace falta reiniciar)
+sudo deploy/manage.sh shell < deploy/herramientas/diagnostico_cuentas.py     # solo lee
+sudo deploy/manage.sh cargar_plan /root/plan.xlsx --crear-cargos              # vista previa
+sudo deploy/manage.sh cargar_plan /root/plan.xlsx --crear-cargos --aplicar --confirmo-desactivar
+cp deploy/herramientas/corregir_perfiles.py /root/ && nano /root/corregir_perfiles.py   # completar ADMIN y PERSONAS
+sudo deploy/manage.sh shell < /root/corregir_perfiles.py       # APLICAR = False (prueba); luego True
+sudo deploy/manage.sh recuperar_acceso USUARIO                 # por cada persona sin clave
+rm /root/plan.xlsx /root/corregir_perfiles.py
+```
+Ojo: `manage.py shell < archivo` funciona en Linux, no en Windows (para probar en local usar `shell -c "$(cat archivo)"`).
+
+**Otros pendientes del servidor**
+- Copia de los respaldos **fuera del servidor**, cifrada (líneas ◆ de `deploy/respaldo_diario.sh`): Eugenio aún no define el destino.
+- Eliminar el usuario temporal `soporte-haulmer` si todavía existe (`sudo deluser --remove-home soporte-haulmer`) y cerrar el ticket con Haulmer.
+- Revisar si SSH permite entrar como `root` con clave (sin urgencia).

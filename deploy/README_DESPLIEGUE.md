@@ -1,7 +1,7 @@
 # Despliegue en el VPS del Arqueo (para Eugenio)
 
 **Este archivo no autoriza el despliegue.** Antes de cargar datos o cuentas reales hace falta la aprobación escrita de Karla (puerta G3) y la tuya, con la lista de la sección 7 de `docs/f1/08_guia_de_despliegue.md`.
-**Nada de esto se ha ejecutado en el servidor.** Se escribió mirando el servidor descrito, sin acceso a él ni a los archivos del Arqueo.
+**Estado:** pasos 1 a 7 ejecutados en el servidor entre el 18 y el 26-11-2026 (detalle y pendientes en `docs/TRASPASO.md`, sección «Servidor»). Al instalar: en las pantallas moradas de `apt` («Daemons using outdated libraries») elegir `<Cancel>` para no reiniciar el Arqueo.
 
 ## Servidor y reparto
 | | Arqueo de Caja (no se toca) | Planificación Contable |
@@ -18,7 +18,7 @@
 Ubuntu 22.04, 1 vCPU, 2 GB de RAM. Con 2 procesos la app usa del orden de 150–250 MB.
 
 ## 0. Antes de empezar
-1. **DNS**: pedir a Haulmer el registro **A `planificacion` → `170.239.84.247`** en la zona `finanzashuentelauquen.cl`. Comprobar antes del paso 6: `dig +short planificacion.finanzashuentelauquen.cl` debe responder `170.239.84.247`. (Al 17-11-2026 el nombre todavía no existe; `arqueo.` sí apunta a esa IP.)
+1. **DNS**: desde el 26-11-2026 la zona `finanzashuentelauquen.cl` está en **Cloudflare** (antes en Haulmer, que bloqueaba a Let's Encrypt). Cada nombre nuevo es un registro **A → `170.239.84.247`** en «Solo DNS» (nube gris, sin proxy). Comprobar antes del paso 6: `dig +short NOMBRE.finanzashuentelauquen.cl` debe responder `170.239.84.247`.
 2. **Python**: Ubuntu 22.04 trae Python 3.10 y **Django 6.1 exige Python 3.12 o más**. Se instala Python 3.12 aparte (paquete `deadsnakes`); el `python3` del sistema y el del Arqueo no cambian.
 3. **Repositorio**: si es privado, crea una *deploy key* de solo lectura para el usuario `planificacion` y clona por SSH.
 4. Foto del estado actual, para comparar al final: `systemctl status arqueo --no-pager`, `sudo nginx -t`, `free -h`.
