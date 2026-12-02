@@ -90,7 +90,7 @@ Versiones exactas de `requirements.lock.txt` (es lo que debe instalar el servido
 
 Notas de verificación:
 
-- `requirements.txt` (sin versiones, lo usa `iniciar_local.bat`) agrega `qrcode`, que **no** está en `requirements.lock.txt`. Sin esa librería el segundo factor funciona, pero la pantalla no muestra el código QR y la clave se escribe a mano (`nucleo/servicios/segundo_factor.py`, función `qr_svg`).
+- `qrcode` está en `requirements.txt` y, desde el 02-12-2026, también en `requirements.lock.txt` (`qrcode==8.2`). Si faltara, el segundo factor sigue funcionando pero sin QR: la clave se escribe a mano (`nucleo/servicios/segundo_factor.py`, función `qr_svg`).
 - La suite se corrió con Python 3.13.17 (el del entorno virtual `.venv`). El repositorio no fija la versión de Python; Django 6.1 exige Python 3.12 o superior.
 - Base de datos: SQLite con modo WAL, `transaction_mode IMMEDIATE`, `timeout 20` y `PRAGMA foreign_keys=ON` (`config/settings.py`, clave `DATABASES`). No se usa PostgreSQL.
 - Interfaz: plantillas de Django y un CSS propio (`nucleo/static/nucleo/app.css`, 180 líneas). Sin JavaScript de terceros ni CDN.
@@ -903,7 +903,7 @@ Archivos: `nucleo/servicios/segundo_factor.py`, `nucleo/segundo_factor_middlewar
 - **Falla cerrada:** `SegundoFactorMiddleware` redirige a `/cuenta/segundo-factor/` a toda persona autenticada que deba usarlo y aún no verificó el código en esa sesión. Solo quedan libres esa pantalla, `/salir/` y `/static/`. Esto vale aunque la persona aún no tenga un secreto creado (la pantalla lo crea).
 - **El `siguiente` del redireccionamiento** se valida con `url_has_allowed_host_and_scheme`: no puede llevar a otro sitio.
 - **Alta:** `crear_usuario` crea el secreto de un Gerente o administrador y muestra **una sola vez** la clave y el enlace `otpauth://` para entregarlos en privado. Si la cuenta nace desde el Mantenedor, la pantalla del segundo factor muestra el secreto en el primer ingreso (`visible_en_pantalla`) hasta que se confirma el primer código.
-- **QR:** solo si el servidor tiene la librería `qrcode` instalada (no está en `requirements.lock.txt`); si no, se escribe la clave a mano.
+- **QR:** la pantalla de alta lo muestra con la librería `qrcode` (en `requirements.lock.txt` desde el 02-12-2026); si faltara, se escribe la clave a mano.
 - **Cambio de teléfono:** `recuperar_acceso USUARIO --reiniciar-2fa` borra el secreto para que la persona vuelva a darlo de alta.
 - **Bitácora:** `2fa.creado`, `2fa.activado`, `2fa.verificado`, `2fa.fallido` y `2fa.reiniciado`.
 - **Límite conocido:** el secreto vive **en la base de datos**, sin cifrar. Quien lea la base o un respaldo puede generar códigos. Por eso la base y los respaldos deben tener permisos 600 o 700 y estar cifrados.
@@ -1340,7 +1340,7 @@ Aprobar G1 no autoriza producción ni cargar datos reales en un servidor. Regla 
 | Kit `deploy/` en un servidor real | **Nunca se corrió**: ni la unidad systemd, ni nginx, ni certbot, ni `manage.sh`, `actualizar.sh` o `respaldo_diario.sh` | `docs/f1/08_guia_de_despliegue.md`. Los comandos que usa sí se probaron en desarrollo (`test_operacion.py`) |
 | `check --deploy` | Corrido **solo en local** con variables de producción de prueba: una advertencia (`security.W021`). No se corrió en el servidor | Esta verificación |
 | HTTPS, cookies seguras, HSTS y proxy | Solo configuración revisada; no se probó tras nginx ni con certificado. La condición de `DJANGO_PROXY_SSL` está deducida del código | — |
-| Segundo factor con un teléfono real | **No probado con una aplicación de códigos real.** Las pruebas generan los códigos con PyOTP. El código QR nunca se ejercitó: la librería `qrcode` no está en `requirements.lock.txt` ni en el entorno virtual | `test_segundo_factor.py` |
+| Segundo factor con un teléfono real | **No probado con una aplicación de códigos real.** Las pruebas generan los códigos con PyOTP. El QR se genera y se muestra (prueba `test_la_primera_vez_ofrece_el_codigo_qr_y_la_clave_manual`), pero no se ha escaneado con un teléfono real | `test_segundo_factor.py` |
 | Respaldo fuera del servidor y cifrado | Son marcadores (◆) en el script, sin implementar | `deploy/respaldo_diario.sh` |
 | Restauración sobre el servidor | Solo existe la prueba de restauración en base temporal; el procedimiento completo no se ha ejecutado | 8.3 |
 | Actualización con `actualizar.sh` | No probada (por ejemplo, `git pull --ff-only` cuando `VERSION` es una etiqueta) | — |

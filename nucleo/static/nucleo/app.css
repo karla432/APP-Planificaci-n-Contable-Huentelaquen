@@ -178,3 +178,41 @@ details.dia-grupo { margin: 0; border-top: 1px solid var(--hu-card-line); }
 details.dia-grupo > summary { cursor: pointer; font-weight: 700; color: var(--hu-ink); padding: 10px 0; }
 .contador { margin-left: 6px; vertical-align: middle; }
 .duracion { white-space: nowrap; font-variant-numeric: tabular-nums; }
+
+/* Ingreso y segundo factor: caja centrada, como en el Arqueo de Caja */
+body.acceso .principal { max-width: none; display: flex; align-items: center; justify-content: center; padding: 32px 16px; }
+.acceso-caja { width: 100%; max-width: 360px; background: var(--hu-card); border: 1px solid var(--hu-card-line); padding: 32px; }
+.acceso-caja-ancha { max-width: 540px; padding: 40px; }
+.acceso-marca { background: #fff; border-left: 4px solid var(--hu-red); }
+.acceso-caja h1 { font-size: 1.6rem; margin: 6px 0 24px; }
+.acceso-caja label { margin: 18px 0 6px; font-size: 12px; font-weight: 400; letter-spacing: 1.2px; text-transform: uppercase; color: var(--hu-gray); }
+.acceso-caja input { border-color: var(--hu-card-line); }
+.acceso-caja .boton { margin-top: 24px; }
+.acceso-boton { width: 100%; }
+.acceso-error { margin: 20px 0 0; padding: 12px 16px; background: var(--hu-pink-2); border-left: 3px solid var(--hu-red); color: var(--hu-body); font-size: 14px; }
+.acceso-pie { margin-top: 24px; }
+.acceso-pasos { margin: 12px 0 24px; padding-left: 26px; } .acceso-pasos li { margin: 6px 0; }
+.qr { display: flex; justify-content: center; margin: 8px 0 20px; } .qr svg { width: 190px; height: 190px; }
+.acceso-clave { text-align: center; margin: 0 0 24px; color: var(--hu-body); font-size: 14px; word-break: break-all; }
+.acceso-clave code { background: var(--hu-label); padding: 3px 8px; font-size: 14px; letter-spacing: .5px; }
+.codigo-2fa { min-height: 52px; text-align: center; font-size: 1.5rem; letter-spacing: .35em; border: 2px solid var(--hu-ink) !important; }
+.codigo-2fa::placeholder { color: #9A9A9A; }
+.enlace { background: none; border: 0; padding: 0; font: inherit; color: var(--hu-maroon); text-decoration: underline; cursor: pointer; }
+.enlace:hover { color: var(--hu-red); }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+@media (max-width: 600px) { .acceso-caja, .acceso-caja-ancha { padding: 24px 20px; } }
+
+/* Panel del cierre: indicadores en cajas, como en el Arqueo de Caja */
+.cajas-kpi { display: grid; grid-template-columns: minmax(220px, 1.6fr) repeat(5, minmax(0, 1fr)); gap: 14px; margin: 14px 0 24px; }
+.caja-kpi { display: flex; flex-direction: column; gap: 6px; background: #fff; border: 1px solid var(--hu-card-line); padding: 16px 18px; color: inherit; }
+.caja-kpi .kick { font-size: 11px; letter-spacing: 1.2px; color: var(--hu-body); font-weight: 400; }
+.caja-kpi b { font-family: var(--hu-serif); font-size: 2.2rem; line-height: 1; color: var(--hu-maroon); }
+.caja-kpi .meta { font-size: 13px; }
+a.caja-kpi { text-decoration: none; } a.caja-kpi:hover { border-color: var(--hu-red); box-shadow: 0 0 0 1px var(--hu-red); text-decoration: none; }
+.caja-kpi-principal { background: var(--hu-pink-2); border-color: var(--hu-line); }
+.caja-kpi-principal .kick { color: var(--hu-maroon); font-weight: 700; }
+.caja-kpi .cifra-grande { font-size: 3.2rem; } .caja-kpi .cifra-grande small { font-size: 1.6rem; }
+.caja-kpi-rojo b { color: var(--hu-risk); } .caja-kpi-rojo { border-color: var(--hu-line); }
+@media (max-width: 1100px) { .cajas-kpi { grid-template-columns: repeat(3, minmax(0, 1fr)); } .caja-kpi-principal { grid-column: 1 / -1; } }
+@media (max-width: 600px) { .cajas-kpi { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.codigo-2fa:focus-visible { outline: none; border-color: var(--hu-red) !important; box-shadow: 0 0 0 3px var(--hu-pink); }

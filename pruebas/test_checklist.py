@@ -123,3 +123,34 @@ def test_las_tres_vistas_son_pestanas_de_lo_mismo(mundo):
     for nombre in ("hoy", "semana", "mes"):
         html = ver(mundo["u"]["cont"], nombre)
         assert reverse("hoy") in html and reverse("semana") in html and reverse("mes") in html
+
+
+# ---- Navegar por días en «Mi día» -----------------------------------------------------------------
+
+
+def test_mi_dia_navega_al_dia_habil_anterior_y_siguiente(mundo):
+    html = ver(mundo["u"]["cont"], "hoy")
+    assert "?fecha=2026-12-03" in html and "?fecha=2026-12-07" in html  # viernes 04-12: jueves y lunes
+    assert "Volver a hoy" not in html
+
+
+def test_otro_dia_muestra_sus_tareas_con_su_estado(mundo):
+    html = ver(mundo["u"]["cont"], "hoy", fecha="2026-12-03")
+    assert "TAR-0001" in html and "Atrasada" in html and "TAR-0002" not in html and "Volver a hoy" in html
+    assert "?fecha=2026-12-02" in html and "?fecha=2026-12-04" in html
+
+
+def test_el_feriado_se_salta_al_navegar_y_se_ve_si_se_pide(mundo):
+    html = ver(mundo["u"]["cont"], "hoy", fecha="2026-12-07")
+    assert "?fecha=2026-12-09" in html  # el 08-12 es feriado
+    assert "Feriado" in ver(mundo["u"]["cont"], "hoy", fecha="2026-12-08")
+
+
+def test_no_retrocede_antes_del_primer_mes_abierto(mundo):
+    html = ver(mundo["u"]["cont"], "hoy", fecha="2026-12-01")
+    assert "?fecha=2026-11-30" not in html and 'aria-disabled="true"' in html
+
+
+def test_navegar_dias_de_otra_persona_mantiene_la_persona(mundo):
+    html = ver(mundo["u"]["jefa"], "hoy", persona=mundo["p"]["cont"].pk, fecha="2026-12-03")
+    assert f"persona={mundo['p']['cont'].pk}" in html and "TAR-0001" in html and "Marcar hecha" not in html

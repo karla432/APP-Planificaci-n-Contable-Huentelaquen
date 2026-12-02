@@ -2,6 +2,26 @@
 {% block titulo %}Mi día{% endblock %}
 {% block nombre_vista %}día{% endblock %}
 {% block vista %}
+<div class="navegar">
+  {% if hay_dia_anterior %}<a class="btn btn-2 btn-sm" href="{% url 'hoy' %}?fecha={{ dia_anterior }}{% if persona_qs %}&{{ persona_qs }}{% endif %}">‹ Día anterior</a>{% else %}<span class="btn btn-2 btn-sm" aria-disabled="true" style="opacity:.4">‹ Día anterior</span>{% endif %}
+  <strong>{{ fecha_dia|date:"l d-m-Y" }}{% if fecha_dia == hoy %} · hoy{% endif %}</strong>
+  <a class="btn btn-2 btn-sm" href="{% url 'hoy' %}?fecha={{ dia_siguiente }}{% if persona_qs %}&{{ persona_qs }}{% endif %}">Día siguiente ›</a>
+  {% if fecha_dia != hoy %}<a class="btn btn-sm" href="{% url 'hoy' %}{% if persona_qs %}?{{ persona_qs }}{% endif %}">Volver a hoy</a>{% endif %}
+</div>
+{% if dia_elegido %}
+<section class="card{% if dia_elegido.feriado %} dia-feriado{% endif %}"><h2>Tareas del {{ dia_elegido.fecha|date:"l d-m-Y" }} <span class="pill p-grey contador">{{ dia_elegido.items|length }}</span></h2>
+  <p class="meta">{% if dia_elegido.feriado %}Feriado: {{ dia_elegido.feriado }}.{% elif dia_elegido.horas %}{{ dia_elegido.horas }} h de jornada.{% else %}Fin de semana.{% endif %} Son las tareas que vencen ese día, con su estado.</p>
+  {% for o in dia_elegido.items %}
+    <div class="item-compacto">
+      <span class="codigo">{{ o.tarea.codigo }}</span> {% include "nucleo/_estado.html" %}
+      <div><a href="{% url 'detalle_ocurrencia' o.pk %}">{{ o.tarea.subtarea|truncatechars:120 }}</a></div>
+      {% if es_mia and o.pendiente %}
+      <form method="post" action="{% url 'ocurrencia_accion' o.pk 'hecha' %}">{% csrf_token %}<input type="hidden" name="siguiente" value="{{ request.get_full_path }}"><button class="btn btn-2 btn-sm" type="submit">Marcar hecha</button></form>
+      {% endif %}
+    </div>
+  {% empty %}<p class="vacio">Sin tareas ese día.</p>{% endfor %}
+</section>
+{% endif %}
 {% if agenda %}
 <section class="card"><h2>Atrasadas <span class="pill p-red contador">{{ agenda.atrasadas|length }}</span></h2>
   <ul class="lista">{% for o in agenda.atrasadas %}{% include "nucleo/_fila.html" with modo=es_mia|yesno:"mia,lectura" %}{% empty %}<li class="vacio">Nada atrasado.</li>{% endfor %}</ul>

@@ -85,6 +85,24 @@ def semana_de(colaborador, referencia: date, hoy: date) -> list[DiaSemana]:
     return [DiaSemana(f, 0 if f in feriados else JORNADA_HORAS[f.weekday()], feriados.get(f, ""), por_dia[f]) for f in fechas]
 
 
+def dia_de(colaborador, fecha: date, hoy: date) -> DiaSemana:
+    """Un día cualquiera de la persona (para navegar en «Mi día»): sus tareas que vencen ese día, con su estado."""
+    feriado = Feriado.objects.filter(confirmado=True, fecha=fecha).values_list("nombre", flat=True).first() or ""
+    items = [_marcar_atraso(o, hoy) for o in _de_la_persona(colaborador).filter(fecha_limite=fecha).order_by("tarea__codigo")]
+    horas = 0 if feriado or fecha.weekday() > 4 else JORNADA_HORAS[fecha.weekday()]
+    return DiaSemana(fecha, horas, feriado, items)
+
+
+def navegacion_dia(fecha: date) -> dict:
+    """Día hábil anterior y siguiente (se saltan fines de semana y feriados); no retrocede antes del primer mes abierto."""
+    cal = calendario_confirmado()
+    anterior = cal.anterior_habil(fecha - timedelta(days=1))
+    siguiente = cal.siguiente_habil(fecha + timedelta(days=1))
+    inicio = primer_dia()
+    return {"fecha_dia": fecha, "dia_anterior": anterior.isoformat(), "dia_siguiente": siguiente.isoformat(),
+            "hay_dia_anterior": inicio is None or anterior >= inicio}
+
+
 @dataclass
 class HitoMes:
     etiqueta: str

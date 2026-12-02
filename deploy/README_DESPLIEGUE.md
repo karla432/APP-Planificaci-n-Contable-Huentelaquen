@@ -100,4 +100,4 @@ Cargar el plan, crear las cuentas y abrir noviembre: secciones 4 y 5 de `docs/f1
 - Actualizar: `sudo /srv/planificacion/app/deploy/actualizar.sh RAMA_O_ETIQUETA` (respalda antes de migrar)
 - Registros: `journalctl -u planificacion -n 100`, `/var/log/nginx/planificacion.*.log`
 - `/admin/` queda cerrado (404) en nginx: no pasa por el segundo factor.
-- Sin la librería `qrcode` (no está en `requirements.lock.txt`) el segundo factor no muestra QR: la clave se escribe a mano en la aplicación de códigos.
+- Desde el 02-12-2026 `qrcode==8.2` está en `requirements.lock.txt`: la pantalla de alta del segundo factor muestra el QR (y la clave manual debajo). Se instala con `deploy/actualizar.sh` (paso «Dependencias»).

@@ -1,20 +1,30 @@
 {% extends "nucleo/base.html" %}
-{% block titulo %}Código de seguridad{% endblock %}
+{% block titulo %}{% if mostrar_clave %}Activa la verificación en dos pasos{% else %}Código de seguridad{% endif %}{% endblock %}
+{% block cuerpo_clase %} class="acceso"{% endblock %}
+{% block mensajes %}{% endblock %}
 {% block contenido %}
-<section class="tarjeta tarjeta-angosta">
-  <h1>Código de seguridad</h1>
+<section class="acceso-caja acceso-caja-ancha acceso-marca">
   {% if mostrar_clave %}
-  <p>Tu cuenta necesita un segundo paso de seguridad. <strong>Primera vez:</strong> agrega esta cuenta en una aplicación de códigos en tu teléfono (Google Authenticator o Microsoft Authenticator).</p>
-  {% if qr %}<div class="qr" aria-label="Código QR para la aplicación">{{ qr|safe }}</div><p class="meta">Escanea el código con la aplicación, o escribe la clave a mano:</p>
-  {% else %}<p class="meta">En la aplicación elige «Agregar cuenta» → «Ingresar una clave de configuración» y escribe esta clave:</p>{% endif %}
-  <p><strong style="font-size:1.25rem;letter-spacing:2px;word-break:break-all">{{ clave }}</strong></p>
-  <p class="meta">Tipo de clave: basada en tiempo. Después escribe aquí el código de 6 números que muestra la aplicación.</p>
-  {% else %}<p>Escribe el código de 6 números que muestra la aplicación de códigos de tu teléfono.</p>{% endif %}
+  <h1>Activa la verificación en dos pasos</h1>
+  <p>Tu perfil la exige. Es un paso único:</p>
+  <ol class="acceso-pasos">
+    <li>Instala Google Authenticator o Microsoft Authenticator en tu teléfono.</li>
+    <li>{% if qr %}Escanea este código QR (o escribe a mano la clave que aparece debajo).{% else %}En la aplicación elige «Agregar cuenta» → «Ingresar una clave de configuración» y escribe la clave de abajo (tipo: basada en tiempo).{% endif %}</li>
+    <li>Escribe aquí el código de 6 dígitos que muestra la aplicación.</li>
+  </ol>
+  {% if qr %}<div class="qr" role="img" aria-label="Código QR para la aplicación de códigos">{{ qr|safe }}</div>{% endif %}
+  <p class="acceso-clave">Clave manual: <code>{{ clave }}</code></p>
+  {% else %}
+  <h1>Código de seguridad</h1>
+  <p>Escribe el código de 6 dígitos que muestra la aplicación de códigos de tu teléfono.</p>
+  {% endif %}
+  {% for m in messages %}<p class="acceso-error" role="alert">{{ m }}</p>{% endfor %}
   <form method="post">{% csrf_token %}<input type="hidden" name="siguiente" value="{{ siguiente }}">
-    <label for="codigo">Código</label>
-    <input id="codigo" name="codigo" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9 ]*" maxlength="8" required autofocus>
-    <button type="submit" class="boton">Verificar</button>
+    <label for="codigo" class="sr-only">Código de 6 dígitos</label>
+    <input id="codigo" class="codigo-2fa" name="codigo" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9 ]*" maxlength="8" placeholder="000000" required autofocus>
+    <button type="submit" class="boton">{% if mostrar_clave %}Activar{% else %}Verificar{% endif %}</button>
   </form>
-  <p class="meta"><form method="post" action="{% url 'logout' %}" style="display:inline">{% csrf_token %}<button class="btn btn-2 btn-sm" type="submit">Salir</button></form> ¿Cambiaste de teléfono? Pide al administrador que reinicie tu segundo factor.</p>
+  <form method="post" action="{% url 'logout' %}" class="acceso-pie">{% csrf_token %}<button class="enlace" type="submit">Cerrar sesión</button></form>
+  {% if not mostrar_clave %}<p class="meta">¿Cambiaste de teléfono? Pide al administrador que reinicie tu segundo factor.</p>{% endif %}
 </section>
 {% endblock %}

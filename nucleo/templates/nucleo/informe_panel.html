@@ -10,13 +10,13 @@
 </div></div>
 {% include "nucleo/_selector_mes.html" %}
 {% if periodo %}
-<div class="hero">
-  <div><div class="cifra-grande">{{ resumen.avance_pct|default:0|floatformat:0 }}<small>%</small></div><p class="meta">de las tareas del cierre hechas · el plan esperaba {{ resumen.plan_pct|default:0|floatformat:0 }} % a hoy</p></div>
-  <div class="kpis"><a class="kpi" href="?mes={{ primero|date:'Y-m' }}&ver=revisadas#listado"><b>{{ resumen.revisadas }}</b><span>Revisadas</span></a>
-    <a class="kpi" href="?mes={{ primero|date:'Y-m' }}&ver=por_revisar#listado"><b>{{ resumen.por_revisar }}</b><span>Por revisar</span></a>
-    <a class="kpi" href="?mes={{ primero|date:'Y-m' }}&ver=pendientes#listado"><b>{{ resumen.pendientes }}</b><span>Pendientes</span></a>
-    <a class="kpi" href="?mes={{ primero|date:'Y-m' }}&ver=bloqueadas#listado"><b>{{ resumen.bloqueadas }}</b><span>Bloqueadas</span></a>
-    <a class="kpi rojo" href="?mes={{ primero|date:'Y-m' }}&ver=atrasadas#listado"><b>{{ resumen.atrasadas }}</b><span>Atrasadas · ver cuáles</span></a></div>
+<div class="cajas-kpi">
+  <div class="caja-kpi caja-kpi-principal"><span class="kick">Tareas del cierre hechas</span><b class="cifra-grande">{{ resumen.avance_pct|default:0|floatformat:0 }}<small>%</small></b><span class="meta">el plan esperaba {{ resumen.plan_pct|default:0|floatformat:0 }} % a hoy</span></div>
+  <a class="caja-kpi" href="?mes={{ primero|date:'Y-m' }}&ver=revisadas#listado"><span class="kick">Revisadas</span><b>{{ resumen.revisadas }}</b><span class="meta">ver cuáles</span></a>
+  <a class="caja-kpi" href="?mes={{ primero|date:'Y-m' }}&ver=por_revisar#listado"><span class="kick">Por revisar</span><b>{{ resumen.por_revisar }}</b><span class="meta">ver cuáles</span></a>
+  <a class="caja-kpi" href="?mes={{ primero|date:'Y-m' }}&ver=pendientes#listado"><span class="kick">Pendientes</span><b>{{ resumen.pendientes }}</b><span class="meta">ver cuáles</span></a>
+  <a class="caja-kpi" href="?mes={{ primero|date:'Y-m' }}&ver=bloqueadas#listado"><span class="kick">Bloqueadas</span><b>{{ resumen.bloqueadas }}</b><span class="meta">ver cuáles</span></a>
+  <a class="caja-kpi caja-kpi-rojo" href="?mes={{ primero|date:'Y-m' }}&ver=atrasadas#listado"><span class="kick">Atrasadas</span><b>{{ resumen.atrasadas }}</b><span class="meta">ver cuáles</span></a>
 </div>
 <section class="card"><h2>Ruta del cierre</h2>
   <p class="meta">Tareas del cierre hechas sobre las que vencen ese día. <strong>Toca un día para ver sus tareas</strong> (las atrasadas se marcan en rojo).

@@ -6,7 +6,7 @@
   <title>{% block titulo %}Planificación Contable{% endblock %} · Hacienda Huentelauquén</title>
   {% load static %}<link rel="stylesheet" href="{% static 'nucleo/app.css' %}">
 </head>
-<body>
+<body{% block cuerpo_clase %}{% endblock %}>
 {% if modo_prueba %}<p class="franja-prueba">MODO DE PRUEBA SIN CLAVE · solo en tu computador · datos de ejemplo</p>{% endif %}
 <div class="layout">
   {% if user.is_authenticated and not solo_2fa %}<nav class="sidebar" aria-label="Menú principal">
@@ -50,7 +50,7 @@
     </div>
   </nav>{% endif %}
   <main class="principal">
-    {% for m in messages %}<p class="mensaje mensaje-{{ m.tags }}" role="status">{{ m }}</p>{% endfor %}
+    {% block mensajes %}{% for m in messages %}<p class="mensaje mensaje-{{ m.tags }}" role="status">{{ m }}</p>{% endfor %}{% endblock %}
     {% block contenido %}{% endblock %}
   </main>
 </div>

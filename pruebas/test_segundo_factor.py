@@ -147,3 +147,16 @@ def test_cada_persona_puede_cambiar_su_clave_con_las_reglas_de_12_caracteres(set
     assert ok.status_code == 200 and "Tu clave quedó cambiada" in ok.content.decode()
     u.refresh_from_db()
     assert u.check_password("clave-nueva-larga-9") and EventoAuditoria.objects.filter(accion="cuenta.clave_cambiada").exists()
+
+
+def test_la_primera_vez_ofrece_el_codigo_qr_y_la_clave_manual(ger):
+    pytest.importorskip("qrcode")
+    html = entra(ger).get(reverse("segundo_factor")).content.decode()
+    assert "Activa la verificación en dos pasos" in html and "<svg" in html and "Clave manual" in html
+
+
+def test_un_codigo_errado_muestra_el_aviso_una_sola_vez(ger):
+    c = entra(ger)
+    c.get(reverse("segundo_factor"))
+    html = c.post(reverse("segundo_factor"), {"codigo": "000000"}, follow=True).content.decode()
+    assert html.count("Ese código no es válido") == 1

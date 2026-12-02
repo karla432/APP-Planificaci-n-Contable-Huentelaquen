@@ -101,3 +101,11 @@ Ojo: `manage.py shell < archivo` funciona en Linux, no en Windows (para probar e
 - Copia de los respaldos **fuera del servidor**, cifrada (líneas ◆ de `deploy/respaldo_diario.sh`): Eugenio aún no define el destino.
 - Eliminar el usuario temporal `soporte-haulmer` si todavía existe (`sudo deluser --remove-home soporte-haulmer`) y cerrar el ticket con Haulmer.
 - Revisar si SSH permite entrar como `root` con clave (sin urgencia).
+
+## Correcciones visuales pedidas por Eugenio (02-12-2026)
+Comparadas con el Arqueo de Caja. Probadas en la nube con Playwright (no en Windows ni en el servidor); 734 pruebas pasan.
+- Ingreso: caja centrada con espacio entre campos, el error va en un recuadro y se conserva el usuario escrito.
+- Segundo factor: caja centrada; la primera vez muestra «Activa la verificación en dos pasos» con **QR** y la clave manual. Para el QR se agregó `qrcode==8.2` a `requirements.lock.txt` (en el servidor se instala con `deploy/actualizar.sh`).
+- Panel del cierre: los indicadores (avance, revisadas, por revisar, pendientes, bloqueadas, atrasadas) van en cajas.
+- Mi día: botones «Día anterior / Día siguiente» (se saltan fines de semana y feriados; no retrocede antes del primer mes abierto) y «Volver a hoy». Un día distinto de hoy muestra sus tareas con su estado, igual que la semana.
+- Pendiente: el manual de usuario tiene capturas antiguas de estas pantallas.

@@ -1,16 +1,18 @@
 {% extends "nucleo/base.html" %}
 {% block titulo %}Ingresar{% endblock %}
+{% block cuerpo_clase %} class="acceso"{% endblock %}
 {% block contenido %}
-<section class="tarjeta tarjeta-angosta">
-  <h1>Ingresar</h1>
+<section class="acceso-caja">
+  <p class="kick">Hacienda Huentelauquén</p>
+  <h1>Planificación Contable</h1>
   <form method="post">{% csrf_token %}
-    {% if form.non_field_errors %}<p class="error" role="alert">{{ form.non_field_errors.0 }}</p>{% endif %}
     <label for="id_username">Usuario</label>
-    <input id="id_username" name="username" autocomplete="username" required autofocus>
+    <input id="id_username" name="username" value="{{ form.username.value|default:'' }}" autocomplete="username" required autofocus>
     <label for="id_password">Contraseña</label>
     <input id="id_password" name="password" type="password" autocomplete="current-password" required>
-    <button type="submit" class="boton">Ingresar</button>
+    {% if form.non_field_errors %}<p class="acceso-error" role="alert">{{ form.non_field_errors.0 }}</p>{% endif %}
+    <button type="submit" class="boton acceso-boton">Entrar</button>
   </form>
-  {% if modo_prueba %}<p class="meta"><a href="{% url 'acceso_rapido' %}">Entrar sin clave (solo prueba local)</a></p>{% endif %}
+  {% if modo_prueba %}<p class="meta acceso-pie"><a href="{% url 'acceso_rapido' %}">Entrar sin clave (solo prueba local)</a></p>{% endif %}
 </section>
 {% endblock %}

@@ -61,11 +61,16 @@ def hoy(request):
     if permisos.rol_de(request.user) is None:
         return _sin_perfil(request)
     c = _contexto_checklist(request, "dia")
-    c.update({
-        "agenda": agenda.agenda_de(c["elegida"], c["hoy"]) if c["elegida"] else None,
-        "por_revisar": agenda.por_revisar(request.user, c["hoy"]),
-        "por_recibir": agenda.por_recibir(request.user, c["hoy"]),
-    })
+    fecha = _fecha_de(request.GET.get("fecha"), c["hoy"])
+    c.update(agenda.navegacion_dia(fecha))
+    if fecha == c["hoy"]:
+        c.update({
+            "agenda": agenda.agenda_de(c["elegida"], c["hoy"]) if c["elegida"] else None,
+            "por_revisar": agenda.por_revisar(request.user, c["hoy"]),
+            "por_recibir": agenda.por_recibir(request.user, c["hoy"]),
+        })
+    else:  # otro día: sus tareas, igual que en la semana
+        c["dia_elegido"] = agenda.dia_de(c["elegida"], fecha, c["hoy"]) if c["elegida"] else None
     return render(request, "nucleo/hoy.html", c)
 
 
