@@ -40,7 +40,8 @@
     <a class="nav-i{% if url_actual == 'mant_tareas' %} nav-on{% endif %}" href="{% url 'mant_tareas' %}">Tareas</a>
     <a class="nav-i{% if url_actual == 'mant_procesos' %} nav-on{% endif %}" href="{% url 'mant_procesos' %}">Procesos</a>
     {% endif %}
-    {% if ve_usuarios %}<a class="nav-i{% if url_actual == 'mant_usuarios' %} nav-on{% endif %}" href="{% url 'mant_usuarios' %}">Usuarios</a>{% endif %}
+    {% if ve_usuarios %}<a class="nav-i{% if url_actual == 'mant_usuarios' %} nav-on{% endif %}" href="{% url 'mant_usuarios' %}">Usuarios</a>
+    <a class="nav-i{% if url_actual == 'mant_cargos' %} nav-on{% endif %}" href="{% url 'mant_cargos' %}">Cargos</a>{% endif %}
     {% endif %}
 
     <div class="sidebar-pie">

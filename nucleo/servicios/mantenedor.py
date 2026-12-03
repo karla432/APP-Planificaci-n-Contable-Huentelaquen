@@ -15,7 +15,8 @@ from nucleo import permisos
 from nucleo.models import ESTADOS_PLAN, Asignacion, Cargo, Colaborador, Proceso, Tarea, TareaPrincipal
 from nucleo.servicios import auditoria, estructura, reloj
 from nucleo.servicios.errores import ErrorDeNegocio, PermisoDenegado
-from nucleo.servicios.importador import CARGO_JEFA, _clave, normalizar
+from nucleo.servicios.importador import CARGO_GERENTE, CARGO_JEFA, _clave, normalizar
+from nucleo.servicios.matriz import CARGOS_DE_ANALISIS, CARGOS_ENFOCADOS_AL_CIERRE
 from nucleo.servicios.recurrencia import AJUSTES, TIPOS
 
 
@@ -327,3 +328,79 @@ def editar_usuario(actor, u, nombre: str, correo: str, rol: str, cargo_id=None, 
         _poner_cargo(c, cargo, hoy)
     auditoria.registrar("usuario.editado", usuario=actor, entidad="Usuario", entidad_id=u.pk, antes=antes, despues=_instantanea_usuario(u, hoy))
     return u
+
+
+# ---- Cargos ------------------------------------------------------------------------------------------------
+# El Gerente y el administrador crean, renombran y desactivan cargos. Un cargo no se borra (las tareas y la historia lo usan):
+# se desactiva, y solo si ya no tiene tareas activas ni personas vigentes.
+
+# Estos nombres los usan reglas de la app (quién registra «Recibido», la matriz del cierre): no se renombran ni se desactivan.
+CARGOS_CON_REGLAS = frozenset({CARGO_JEFA, CARGO_GERENTE, *CARGOS_ENFOCADOS_AL_CIERRE, *CARGOS_DE_ANALISIS})
+HORAS_MES_TOPE = 300
+
+
+def _exigir_gestiona_cargos(actor):
+    if permisos.rol_de(actor) not in (permisos.GERENTE, permisos.ADMIN_SISTEMA):
+        raise PermisoDenegado("Solo el Gerente y el administrador del sistema gestionan cargos.")
+
+
+def tareas_activas_del_cargo(cargo: Cargo) -> int:
+    from django.db.models import Q
+    return Tarea.objects.filter(activa=True).filter(
+        Q(cargo_ejecuta=cargo) | Q(cargo_revisa=cargo) | Q(cargo_cierre=cargo) | Q(cargo_revisa_cierre=cargo)).count()
+
+
+def personas_vigentes_del_cargo(cargo: Cargo, hoy=None) -> int:
+    hoy = hoy or reloj.hoy()
+    return Asignacion.objects.filter(cargo=cargo, desde__lte=hoy).exclude(hasta__lt=hoy).values("colaborador").distinct().count()
+
+
+def _validar_cargo(nombre: str, horas_mes_max, orden, excepto: Cargo | None = None) -> tuple[str, int | None, int]:
+    nombre = normalizar(nombre)
+    if not nombre:
+        raise ErrorDeNegocio("Falta el nombre del cargo.")
+    if len(nombre) > 80:
+        raise ErrorDeNegocio("El nombre del cargo puede tener hasta 80 caracteres.")
+    repetido = Cargo.objects.filter(nombre__iexact=nombre)
+    if excepto is not None:
+        repetido = repetido.exclude(pk=excepto.pk)
+    if repetido.exists():
+        raise ErrorDeNegocio("Ya existe un cargo con ese nombre.")
+    if horas_mes_max is not None and not (1 <= horas_mes_max <= HORAS_MES_TOPE):
+        raise ErrorDeNegocio(f"Las horas al mes deben estar entre 1 y {HORAS_MES_TOPE} (o vacío = jornada completa).")
+    orden = 100 if orden is None else orden
+    if not (1 <= orden <= 999):
+        raise ErrorDeNegocio("El orden debe estar entre 1 y 999.")
+    return nombre, horas_mes_max, orden
+
+
+def _instantanea_cargo(c: Cargo) -> dict:
+    return {"nombre": c.nombre, "es_externo": c.es_externo, "horas_mes_max": c.horas_mes_max, "orden": c.orden, "activo": c.activo}
+
+
+@transaction.atomic
+def crear_cargo(actor, nombre: str, es_externo: bool = False, horas_mes_max=None, orden=None) -> Cargo:
+    _exigir_gestiona_cargos(actor)
+    nombre, horas_mes_max, orden = _validar_cargo(nombre, horas_mes_max, orden)
+    c = Cargo.objects.create(nombre=nombre, es_externo=bool(es_externo), horas_mes_max=horas_mes_max, orden=orden)
+    auditoria.registrar("cargo.creado", usuario=actor, entidad="Cargo", entidad_id=c.pk, despues=_instantanea_cargo(c))
+    return c
+
+
+@transaction.atomic
+def editar_cargo(actor, c: Cargo, nombre: str, es_externo: bool, horas_mes_max=None, orden=None, activo: bool = True) -> Cargo:
+    _exigir_gestiona_cargos(actor)
+    antes = _instantanea_cargo(c)
+    nombre, horas_mes_max, orden = _validar_cargo(nombre, horas_mes_max, orden, excepto=c)
+    if c.nombre in CARGOS_CON_REGLAS and (nombre != c.nombre or not activo or bool(es_externo) != c.es_externo):
+        raise ErrorDeNegocio(f"«{c.nombre}» lo usan reglas de la app (cierre, revisión de externos): no se puede renombrar, desactivar ni pasar a externo.")
+    if c.activo and not activo:
+        n_tareas, n_personas = tareas_activas_del_cargo(c), personas_vigentes_del_cargo(c)
+        if n_tareas or n_personas:
+            raise ErrorDeNegocio(f"No se puede desactivar: el cargo tiene {n_tareas} tareas activas y {n_personas} personas vigentes. Reasígnalas primero.")
+    if es_externo and not c.es_externo and personas_vigentes_del_cargo(c):
+        raise ErrorDeNegocio("Un cargo externo no tiene personas con cuenta: primero quita a las personas de este cargo.")
+    c.nombre, c.es_externo, c.horas_mes_max, c.orden, c.activo = nombre, bool(es_externo), horas_mes_max, orden, bool(activo)
+    c.save()
+    auditoria.registrar("cargo.editado", usuario=actor, entidad="Cargo", entidad_id=c.pk, antes=antes, despues=_instantanea_cargo(c))
+    return c
