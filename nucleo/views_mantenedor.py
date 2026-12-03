@@ -406,3 +406,49 @@ def usuario_nuevo(request):
 @con_roles(*GESTIONA_USUARIOS)
 def usuario_editar(request, pk):
     return _formulario_usuario(request, get_object_or_404(get_user_model(), pk=pk))
+
+
+# ---- Cargos ----------------------------------------------------------------------------------------------
+
+
+@con_roles(*GESTIONA_USUARIOS)
+def cargos(request):
+    hoy = reloj.hoy()
+    filas = [{"c": c, "tareas": mantenedor.tareas_activas_del_cargo(c), "personas": mantenedor.personas_vigentes_del_cargo(c, hoy),
+              "con_reglas": c.nombre in mantenedor.CARGOS_CON_REGLAS} for c in Cargo.objects.all()]
+    return render(request, "nucleo/mant_cargos.html", {"filas": filas})
+
+
+def _formulario_cargo(request, cargo):
+    v = {"nombre": cargo.nombre if cargo else "", "es_externo": cargo.es_externo if cargo else False,
+         "horas_mes_max": cargo.horas_mes_max if cargo and cargo.horas_mes_max else "", "orden": cargo.orden if cargo else 100, "activo": cargo.activo if cargo else True}
+    error = ""
+    if request.method == "POST":
+        v.update({"nombre": request.POST.get("nombre", ""), "es_externo": request.POST.get("es_externo") == "on", "horas_mes_max": request.POST.get("horas_mes_max", "").strip(),
+                  "orden": request.POST.get("orden", "").strip(), "activo": request.POST.get("activo") == "on" if cargo else True})
+        try:
+            horas, orden = _entero(v["horas_mes_max"]), _entero(v["orden"])
+            if (v["horas_mes_max"] and horas is None) or (v["orden"] and orden is None):
+                raise ErrorDeNegocio("Las horas al mes y el orden deben ser números enteros.")
+            if cargo is None:
+                mantenedor.crear_cargo(request.user, v["nombre"], v["es_externo"], horas, orden)
+            else:
+                mantenedor.editar_cargo(request.user, cargo, v["nombre"], v["es_externo"], horas, orden, v["activo"])
+            messages.success(request, "Cargo guardado.")
+            return redirect("mant_cargos")
+        except PermisoDenegado as e:
+            return _prohibido(request, str(e))
+        except ErrorDeNegocio as e:
+            error = str(e)
+    return render(request, "nucleo/mant_cargo_form.html", {"cargo": cargo, "v": v, "error": error,
+                                                          "con_reglas": bool(cargo and cargo.nombre in mantenedor.CARGOS_CON_REGLAS)})
+
+
+@con_roles(*GESTIONA_USUARIOS)
+def cargo_nuevo(request):
+    return _formulario_cargo(request, None)
+
+
+@con_roles(*GESTIONA_USUARIOS)
+def cargo_editar(request, pk):
+    return _formulario_cargo(request, get_object_or_404(Cargo, pk=pk))

@@ -1,0 +1,16 @@
+{% extends "nucleo/base.html" %}
+{% block titulo %}Mantenedor de cargos{% endblock %}
+{% block contenido %}
+<div class="encabezado"><div><p class="kick">Mantenedor</p><h1>Cargos</h1></div><a class="btn" href="{% url 'mant_cargo_nuevo' %}">+ Nuevo cargo</a></div>
+<section class="card"><p class="meta">El cargo dice qué tareas le corresponden a cada persona. Un cargo interno lo ejerce una persona con cuenta; uno externo no tiene cuenta y la Jefa registra «Recibido». Los cargos no se borran: se desactivan cuando ya no tienen tareas ni personas.</p>
+<div class="tabla-scroll"><table class="tbl">
+  <thead><tr><th>Orden</th><th>Cargo</th><th>Tipo</th><th>Horas al mes</th><th>Tareas activas</th><th>Personas hoy</th><th>Estado</th><th></th></tr></thead><tbody>
+  {% for f in filas %}
+    <tr><td>{{ f.c.orden }}</td><td><strong>{{ f.c.nombre }}</strong>{% if f.con_reglas %} <span class="pill p-grey" title="Lo usan reglas de la app: no se renombra ni se desactiva">base</span>{% endif %}</td>
+      <td>{% if f.c.es_externo %}Externo{% else %}Interno{% endif %}</td><td>{{ f.c.horas_mes_max|default:"Jornada completa" }}</td>
+      <td>{{ f.tareas }}</td><td>{{ f.personas }}</td>
+      <td>{% if f.c.activo %}<span class="pill p-ok">Activo</span>{% else %}<span class="pill p-grey">Inactivo</span>{% endif %}</td>
+      <td><a class="btn btn-2 btn-sm" href="{% url 'mant_cargo_editar' f.c.pk %}">Editar</a></td></tr>
+  {% empty %}<tr><td colspan="8">Todavía no hay cargos.</td></tr>{% endfor %}
+</tbody></table></div></section>
+{% endblock %}

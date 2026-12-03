@@ -1,0 +1,17 @@
+{% extends "nucleo/base.html" %}
+{% block titulo %}{% if cargo %}Editar cargo{% else %}Nuevo cargo{% endif %}{% endblock %}
+{% block contenido %}
+<p class="kick">Mantenedor · Cargos</p><h1>{% if cargo %}Editar {{ cargo.nombre }}{% else %}Nuevo cargo{% endif %}</h1>
+<p class="meta">Después de crear el cargo, asígnalo a la persona en <a href="{% url 'mant_usuarios' %}">Usuarios</a> y a sus tareas en <a href="{% url 'mant_tareas' %}">Tareas</a>. Una persona por cargo.</p>
+{% if con_reglas %}<p class="mensaje">Este cargo lo usan reglas de la app: puedes cambiar sus horas y su orden, pero no renombrarlo, desactivarlo ni pasarlo a externo.</p>{% endif %}
+{% if error %}<p class="mensaje mensaje-error" role="alert">{{ error }}</p>{% endif %}
+<form method="post" class="card formulario">{% csrf_token %}
+  <label for="nombre">Nombre del cargo</label><input id="nombre" name="nombre" value="{{ v.nombre }}" maxlength="80" required {% if con_reglas %}readonly{% endif %}>
+  <label class="check"><input type="checkbox" name="es_externo" {% if v.es_externo %}checked{% endif %} {% if con_reglas %}disabled{% endif %}> Externo (sin cuenta: la Jefa registra «Recibido»)</label>
+  <label for="horas_mes_max">Horas al mes para Huentelauquén (vacío = jornada completa)</label><input id="horas_mes_max" name="horas_mes_max" inputmode="numeric" value="{{ v.horas_mes_max }}">
+  <label for="orden">Orden en las listas (1 = primero)</label><input id="orden" name="orden" inputmode="numeric" value="{{ v.orden }}">
+  {% if cargo %}<label class="check"><input type="checkbox" name="activo" {% if v.activo %}checked{% endif %} {% if con_reglas %}disabled{% endif %}> Cargo activo</label>
+  {% if con_reglas %}<input type="hidden" name="activo" value="on">{% if v.es_externo %}<input type="hidden" name="es_externo" value="on">{% endif %}{% endif %}{% endif %}
+  <p><button class="btn" type="submit">Guardar</button> <a class="btn btn-2" href="{% url 'mant_cargos' %}">Cancelar</a></p>
+</form>
+{% endblock %}

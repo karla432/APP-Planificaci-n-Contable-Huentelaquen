@@ -109,3 +109,10 @@ Comparadas con el Arqueo de Caja. Probadas en la nube con Playwright (no en Wind
 - Panel del cierre: los indicadores (avance, revisadas, por revisar, pendientes, bloqueadas, atrasadas) van en cajas.
 - Mi día: botones «Día anterior / Día siguiente» (se saltan fines de semana y feriados; no retrocede antes del primer mes abierto) y «Volver a hoy». Un día distinto de hoy muestra sus tareas con su estado, igual que la semana.
 - Pendiente: el manual de usuario tiene capturas antiguas de estas pantallas.
+
+## Mantenedor de cargos (03-12-2026)
+Karla pidió poder crear cargos ella misma (primer caso: «Analista de Control de Procesos Productivos e Inventarios», interno, sin tareas todavía).
+- Pantalla **Mantenedor › Cargos** (`/mantenedor/cargos/`), solo Gerente y administrador: crear, renombrar, interno/externo, horas al mes, orden y activo. Todo queda en la bitácora (`cargo.creado`, `cargo.editado`).
+- Un cargo no se borra: se desactiva, y solo si no tiene tareas activas ni personas vigentes. Un cargo con personas no pasa a externo.
+- Los cargos que usan reglas de la app (Gerente AyF, Jefa de Control, Contador Senior, Analista Contable) no se renombran, desactivan ni pasan a externo; sí se les cambian horas y orden.
+- Sin migraciones. Pruebas: `pruebas/test_mantenedor_cargos.py` (750 pasan en total). No probado en Windows ni en el servidor.
