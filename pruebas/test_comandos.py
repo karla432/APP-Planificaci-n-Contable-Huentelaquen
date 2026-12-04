@@ -24,8 +24,8 @@ def test_el_reloj_de_desarrollo_se_puede_fijar_con_una_variable(monkeypatch):
 
 def test_el_reloj_ignora_la_variable_en_produccion(monkeypatch, settings):
     settings.PRODUCCION = True
-    monkeypatch.setenv("PLANIFICACION_HOY", "2026-12-04")
-    assert reloj.hoy() != date(2026, 12, 4)
+    monkeypatch.setenv("PLANIFICACION_HOY", "2000-01-03")  # una fecha que nunca será «hoy» (el 04-12-2026 fallaba ese mismo día)
+    assert reloj.hoy() != date(2000, 1, 3)
 
 
 def test_datos_de_ejemplo_arma_noviembre_como_primer_mes_navegable():
