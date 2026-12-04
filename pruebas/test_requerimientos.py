@@ -41,7 +41,7 @@ def test_crea_la_tarea_en_el_proceso_y_queda_en_el_check_list_de_quien_la_regist
     assert r.tarea.proceso.nombre == "Gestión de Requerimientos Extraordinarios" and r.tarea.proceso.sigla == "REX"
     assert r.tarea.codigo.endswith("-REX.01.001") and r.tarea.tarea_principal == "Requerimientos de diciembre 2026"
     assert o.colaborador == equipo["p"]["cont"] and o.fecha_limite == date(2026, 12, 10) and o.estado == Ocurrencia.PENDIENTE
-    assert o.minutos_estimados == 90 and o.cargo_revisa is None
+    assert o.minutos_estimados == 90 and o.cargo_revisa.nombre == "Jefa de Control"
     assert r.solicitado_por == "Auditor externo" and r.fecha_solicitud == date(2026, 12, 3)
     e = EventoAuditoria.objects.get(accion="requerimiento.creado")
     assert e.despues["solicitado_por"] == "Auditor externo" and e.despues["fecha_respuesta"] == "2026-12-10"
@@ -141,3 +141,16 @@ def test_el_mantenedor_de_tareas_no_lo_muestra_ni_deja_editarlo(equipo):
     c.force_login(ger)
     assert "Análisis de anticipos" not in c.get(reverse("mant_tareas") + "?estado=inactivas").content.decode()
     assert c.get(reverse("mant_tarea_editar", args=[r.tarea.pk])).status_code == 404
+
+
+def test_la_jefa_de_control_revisa_y_si_ella_lo_registra_revisa_la_gerente(equipo):
+    cargo("Gerente AyF")
+    r = _crear(equipo["u"]["cont"], fecha_respuesta=HOY)
+    ejecucion.marcar_hecha(r.ocurrencia, equipo["u"]["cont"])
+    from nucleo.servicios import agenda
+    assert r.ocurrencia in agenda.por_revisar(equipo["u"]["jefa"])
+    ejecucion.revisar(r.ocurrencia, equipo["u"]["jefa"])
+    r.ocurrencia.refresh_from_db()
+    assert r.ocurrencia.estado == Ocurrencia.REVISADA
+    propio = _crear(equipo["u"]["jefa"])
+    assert propio.ocurrencia.cargo_revisa.nombre == "Gerente AyF"

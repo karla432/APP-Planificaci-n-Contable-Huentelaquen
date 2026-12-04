@@ -23,6 +23,8 @@ from nucleo.servicios.feriados import calendario_confirmado
 
 NOMBRE_PROCESO = "Gestión de Requerimientos Extraordinarios"
 SIGLA = "REX"
+CARGO_REVISA = "Jefa de Control"  # Karla, 04-12-2026: la Jefa de Control revisa los requerimientos
+CARGO_REVISA_SUPLENTE = "Gerente AyF"  # cuando quien lo registra es la Jefa de Control (nadie revisa lo suyo)
 MAX_DESCRIPCION = 500
 MAX_SOLICITANTE = 120
 MESES = ["", "enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"]
@@ -45,6 +47,13 @@ def puede_crear(usuario) -> bool:
 def cargos_para(usuario) -> list:
     c = permisos.colaborador_de(usuario)
     return _cargos_internos_vigentes(c, reloj.hoy()) if c else []
+
+
+def revisor_para(cargo_ejecuta):
+    """Jefa de Control; si ella es quien lo hace, la Gerente AyF. Si el cargo no existe en la base, queda sin revisor."""
+    from nucleo.models import Cargo
+    nombre = CARGO_REVISA_SUPLENTE if cargo_ejecuta.nombre.casefold() == CARGO_REVISA.casefold() else CARGO_REVISA
+    return Cargo.objects.filter(nombre__iexact=nombre, activo=True).first()
 
 
 def _limpio(texto, maximo: int) -> str:
@@ -86,23 +95,24 @@ def crear(usuario, descripcion: str, solicitado_por: str, fecha_solicitud: date 
     minutos = parsear_horas(str(horas_estimadas or ""))
 
     p = proceso()
+    revisa = revisor_para(cargo)
     tarea = Tarea.objects.create(
         codigo="", clave_estable=hashlib.sha256(f"REX:{uuid.uuid4()}".encode()).hexdigest(), proceso=p,
         tarea_principal=f"Requerimientos de {MESES[fecha_respuesta.month]} {fecha_respuesta.year}", subtarea=descripcion,
-        cargo_ejecuta=cargo, cargo_revisa=None, regla_tipo="EVENTO", periodicidad_excel="Por evento", minutos_estimados=minutos,
+        cargo_ejecuta=cargo, cargo_revisa=revisa, regla_tipo="EVENTO", periodicidad_excel="Por evento", minutos_estimados=minutos,
         ejecuciones_mes=1, fuente_horas="estimacion", tipo_control="Requerimiento extraordinario",
         activa=False,  # no es parte del plan: no aparece en la matriz, la carga ni los Excel del plan; vive solo en su ocurrencia
         secuencia=(Tarea.objects.aggregate(m=models.Max("secuencia"))["m"] or 0) + 1,
     )
     o = Ocurrencia.objects.create(
         tarea=tarea, periodo=periodo, fecha_limite=fecha_respuesta, vence_el=fecha_respuesta, cargo_ejecuta=cargo, colaborador=yo,
-        cargo_revisa=None, regla_copia={"tipo": "EVENTO"}, minutos_estimados=minutos, tipo_marca="HECHA",
+        cargo_revisa=revisa, regla_copia={"tipo": "EVENTO"}, minutos_estimados=minutos, tipo_marca="HECHA",
     )
     r = RequerimientoExtraordinario.objects.create(tarea=tarea, ocurrencia=o, solicitado_por=solicitado_por, fecha_solicitud=fecha_solicitud,
                                                    fecha_respuesta=fecha_respuesta, creado_por=usuario)
     auditoria.registrar("requerimiento.creado", usuario=usuario, entidad="RequerimientoExtraordinario", entidad_id=r.pk, despues={
         "codigo": tarea.codigo, "descripcion": descripcion, "solicitado_por": solicitado_por, "fecha_solicitud": str(fecha_solicitud),
-        "fecha_respuesta": str(fecha_respuesta), "cargo": cargo.nombre, "colaborador": yo.nombre, "minutos_estimados": minutos,
+        "fecha_respuesta": str(fecha_respuesta), "cargo": cargo.nombre, "revisa": revisa.nombre if revisa else None, "colaborador": yo.nombre, "minutos_estimados": minutos,
     })
     return r
 
