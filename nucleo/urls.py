@@ -1,7 +1,7 @@
 from django.contrib.auth import views as auth_views
 from django.urls import path
 
-from nucleo import views, views_apertura, views_checklist_cargos, views_cuenta, views_informes, views_mantenedor, views_planificacion
+from nucleo import views, views_apertura, views_checklist_cargos, views_cuenta, views_informes, views_mantenedor, views_planificacion, views_requerimientos
 from nucleo.autenticacion import FormularioDeIngreso
 
 urlpatterns = [
@@ -17,6 +17,7 @@ urlpatterns = [
     path("informes/matriz/", views_informes.matriz_del_cierre, name="informe_matriz"),
     path("informes/matriz/exportar/", views_informes.matriz_exportar, name="informe_matriz_exportar"),
     path("checklist/cargos/", views_checklist_cargos.cargos, name="checklist_cargos"),
+    path("checklist/requerimientos/", views_requerimientos.requerimientos_vista, name="requerimientos"),
     path("planificacion/", views_planificacion.planificacion, name="planificacion"),
     path("planificacion/exportar/", views_planificacion.planificacion_exportar, name="planificacion_exportar"),
     path("cierre/abrir/", views_apertura.abrir_mes, name="abrir_mes"),

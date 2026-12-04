@@ -1,0 +1,45 @@
+{% extends "nucleo/base.html" %}
+{% block titulo %}Requerimientos extraordinarios{% endblock %}
+{% block contenido %}
+<p class="kick">Check List · {{ nombre_proceso }}</p>
+<h1>Requerimientos extraordinarios</h1>
+<p class="meta">Registra aquí una tarea adicional del mes que te pidieron y que no está en el plan. Queda en tu check list con vencimiento el día de respuesta coordinada y cuenta en tu cumplimiento como cualquier otra tarea.</p>
+
+{% if puede_crear %}
+{% if error %}<p class="mensaje mensaje-error" role="alert">{{ error }}</p>{% endif %}
+<form method="post" class="card formulario">{% csrf_token %}
+  <h2>Nuevo requerimiento</h2>
+  <label for="descripcion">¿Qué te pidieron?</label>
+  <textarea id="descripcion" name="descripcion" rows="2" maxlength="500" required placeholder="Por ejemplo: análisis de la cuenta de anticipos para el auditor">{{ v.descripcion }}</textarea>
+  <label for="solicitado_por">¿Quién lo pidió?</label>
+  <input id="solicitado_por" name="solicitado_por" maxlength="120" required value="{{ v.solicitado_por }}" placeholder="Nombre y área o empresa" autocomplete="off">
+  <label for="fecha_solicitud">Fecha de solicitud</label>
+  <input id="fecha_solicitud" name="fecha_solicitud" type="date" required value="{{ v.fecha_solicitud }}" max="{{ hoy|date:'Y-m-d' }}">
+  <label for="fecha_respuesta">Fecha de respuesta coordinada</label>
+  <input id="fecha_respuesta" name="fecha_respuesta" type="date" required value="{{ v.fecha_respuesta }}" min="{{ hoy|date:'Y-m-d' }}">
+  <p class="ayuda">Debe ser un día hábil de un mes abierto. Es la fecha límite de la tarea.</p>
+  <label for="horas">Horas estimadas (opcional)</label>
+  <input id="horas" name="horas" inputmode="decimal" size="6" value="{{ v.horas }}" placeholder="1,5" autocomplete="off">
+  {% if cargos|length > 1 %}<label for="cargo">Con qué cargo lo haces</label>
+  <select id="cargo" name="cargo">{% for c in cargos %}<option value="{{ c.pk }}" {% if v.cargo == c.pk|stringformat:"s" %}selected{% endif %}>{{ c.nombre }}</option>{% endfor %}</select>{% endif %}
+  <p><button class="btn" type="submit">Registrar requerimiento</button></p>
+</form>
+{% else %}
+<div class="card"><p class="meta">Tu cuenta no puede registrar requerimientos: se necesita un perfil que ejecute tareas y un cargo del equipo vigente.</p></div>
+{% endif %}
+
+<section class="card">
+  <div class="navegar"><a class="btn btn-2 btn-sm" href="?mes={{ mes_anterior }}">‹ Mes anterior</a><strong style="text-transform:capitalize">{{ primero|date:"F Y" }}</strong><a class="btn btn-2 btn-sm" href="?mes={{ mes_siguiente }}">Mes siguiente ›</a></div>
+  <h2>{% if ve_equipo %}Requerimientos del equipo{% else %}Mis requerimientos{% endif %}</h2>
+  {% if lista %}
+  <div class="tabla-scroll"><table class="tbl">
+    <thead><tr><th>Código</th><th>Requerimiento</th>{% if ve_equipo %}<th>Responsable</th>{% endif %}<th>Lo pidió</th><th>Solicitud</th><th>Respuesta coordinada</th><th>Estado</th></tr></thead>
+    <tbody>{% for r in lista %}{% with o=r.ocurrencia %}
+      <tr><td class="codigo">{{ r.tarea.codigo }}</td><td><a href="{% url 'detalle_ocurrencia' o.pk %}">{{ r.tarea.subtarea|truncatechars:90 }}</a></td>
+        {% if ve_equipo %}<td>{{ o.colaborador.nombre }}</td>{% endif %}<td>{{ r.solicitado_por }}</td>
+        <td>{{ r.fecha_solicitud|date:"d-m-Y" }}</td><td>{{ r.fecha_respuesta|date:"d-m-Y" }}</td><td>{% include "nucleo/_estado.html" %}</td></tr>
+    {% endwith %}{% endfor %}</tbody>
+  </table></div>
+  {% else %}<p class="vacio">No hay requerimientos registrados con respuesta en este mes.</p>{% endif %}
+</section>
+{% endblock %}

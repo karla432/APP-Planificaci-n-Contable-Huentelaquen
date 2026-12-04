@@ -13,7 +13,10 @@
     <div><dt>Responsable</dt><dd>{% if o.colaborador %}{{ o.colaborador.nombre }} · {% endif %}{{ o.cargo_ejecuta.nombre }}</dd></div>
     <div><dt>{% if o.tipo_marca == "RECIBIDA" %}Recibe{% else %}Revisa y aprueba{% endif %}</dt><dd>{% if o.cargo_revisa %}{{ o.cargo_revisa.nombre }}{% else %}Sin revisor{% endif %}</dd></div>
     <div><dt>Vence</dt><dd>{% if dia_del_cierre %}Día {{ dia_del_cierre }} · {% endif %}{{ o.fecha_limite|date:"l d-m-Y" }}</dd></div>
-    <div><dt>Periodicidad</dt><dd>{{ periodicidad }}</dd></div>
+    {% if requerimiento %}<div><dt>Lo pidió</dt><dd>{{ requerimiento.solicitado_por }}</dd></div>
+    <div><dt>Fecha de solicitud</dt><dd>{{ requerimiento.fecha_solicitud|date:"d-m-Y" }}</dd></div>
+    <div><dt>Respuesta coordinada</dt><dd>{{ requerimiento.fecha_respuesta|date:"l d-m-Y" }}</dd></div>
+    {% else %}<div><dt>Periodicidad</dt><dd>{{ periodicidad }}</dd></div>{% endif %}
     <div><dt>Horas reales</dt><dd>{% if o.minutos_reales %}{{ o.horas_reales }} h{% else %}Aún sin anotar{% endif %}</dd></div>
     <div><dt>Horas estimadas</dt><dd>{% if o.tarea.minutos_estimados %}{{ o.tarea.horas_estimadas }} h <span class="pill p-warn">Estimado</span>{% if o.tarea.fuente_horas == "gerente" %}<br><span class="mini">Definidas por la Gerente AyF</span>{% endif %}{% else %}Sin estimar{% endif %}</dd></div>
     {% if o.tarea.referencia_normativa %}<div style="grid-column:1/-1"><dt>Referencia normativa</dt><dd>{{ o.tarea.referencia_normativa }}</dd></div>{% endif %}

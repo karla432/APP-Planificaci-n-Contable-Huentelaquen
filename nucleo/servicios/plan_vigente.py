@@ -97,13 +97,13 @@ def exportar(anio: int, mes: int) -> bytes:
     pr = wb.create_sheet("Procesos")
     _encabezado(pr, 1, ["Código", "Proceso", "Sigla", "Orden", "Tareas activas", "Tareas desactivadas"], [12, 46, 8, 8, 14, 18])
     for n, x in enumerate(Proceso.objects.order_by("orden"), start=2):
-        for col, v in enumerate([x.codigo, x.nombre, x.sigla, x.orden, Tarea.objects.filter(proceso=x, activa=True).count(), Tarea.objects.filter(proceso=x, activa=False).count()], start=1):
+        for col, v in enumerate([x.codigo, x.nombre, x.sigla, x.orden, Tarea.objects.filter(proceso=x, activa=True).count(), Tarea.objects.filter(proceso=x, activa=False, requerimiento__isnull=True).count()], start=1):
             pr.cell(row=n, column=col, value=v)
     pr.freeze_panes = "A2"
 
     d = wb.create_sheet("Desactivadas")
     _encabezado(d, 1, ["Código", "Proceso", "Tarea principal", "Subtarea", "Responsable que tenía", "Periodicidad", "Cuándo"], [15, 30, 34, 70, 22, 16, 26])
-    for n, t in enumerate(Tarea.objects.filter(activa=False).select_related("proceso", "cargo_ejecuta").order_by("codigo"), start=2):
+    for n, t in enumerate(Tarea.objects.filter(activa=False, requerimiento__isnull=True).select_related("proceso", "cargo_ejecuta").order_by("codigo"), start=2):
         per, cua = excel_masivo.texto_de_periodicidad(t)
         for col, v in enumerate([t.codigo, t.proceso.nombre, t.tarea_principal, t.subtarea, t.cargo_ejecuta.nombre, per, cua], start=1):
             _poner(d, n, col, v, ajuste=col == 4)

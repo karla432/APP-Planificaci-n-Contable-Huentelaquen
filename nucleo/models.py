@@ -412,3 +412,23 @@ class SegundoFactor(models.Model):
     visible_en_pantalla = models.BooleanField(default=False, help_text="La clave se muestra en la pantalla de alta mientras no se confirme (alta hecha por la propia persona).")
     ultimo_paso = models.BigIntegerField(default=0)
     creado_en = models.DateTimeField(auto_now_add=True)
+
+
+class RequerimientoExtraordinario(models.Model):
+    """Una tarea adicional del mes que la propia persona registra (Karla, 04-12-2026).
+
+    Vive en el proceso «Gestión de Requerimientos Extraordinarios»: es la única forma en que alguien del equipo crea una tarea.
+    Por debajo es una subtarea por evento (sin recurrencia, inactiva en el plan) con una sola ocurrencia, que vence el día de respuesta
+    coordinado y se marca, se comenta y cuenta en el cumplimiento igual que cualquier otra tarea."""
+
+    tarea = models.OneToOneField(Tarea, on_delete=models.PROTECT, related_name="requerimiento")
+    ocurrencia = models.OneToOneField(Ocurrencia, on_delete=models.PROTECT, related_name="requerimiento")
+    solicitado_por = models.CharField(max_length=120, help_text="Quién lo pidió (nombre y área o empresa).")
+    fecha_solicitud = models.DateField()
+    fecha_respuesta = models.DateField(help_text="Fecha de respuesta coordinada con quien lo pidió. Es la fecha límite de la tarea.")
+    creado_por = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="+")
+    creado_en = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-fecha_respuesta", "-id"]
+        constraints = [models.CheckConstraint(condition=models.Q(fecha_respuesta__gte=models.F("fecha_solicitud")), name="requerimiento_fechas_validas")]

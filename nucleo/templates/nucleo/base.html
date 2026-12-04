@@ -28,6 +28,7 @@
     <a class="nav-i{% if url_actual == 'semana' %} nav-on{% endif %}" href="{% url 'semana' %}">Mi semana</a>
     <a class="nav-i{% if url_actual == 'mes' %} nav-on{% endif %}" href="{% url 'mes' %}">Mi mes</a>
     <a class="nav-i{% if url_actual == 'checklist_cargos' %} nav-on{% endif %}" href="{% url 'checklist_cargos' %}">Por cargo y responsable</a>
+    <a class="nav-i{% if url_actual == 'requerimientos' %} nav-on{% endif %}" href="{% url 'requerimientos' %}">Requerimientos extraordinarios</a>
 
     {% if ve_abrir_mes %}
     <div class="nav-sec">Cierre mensual</div>

@@ -72,7 +72,7 @@ def _minutos(horas: str):
 
 @con_roles(*EDITA_TAREAS)
 def tareas(request):
-    qs = Tarea.objects.select_related("proceso", "cargo_ejecuta", "cargo_revisa")
+    qs = Tarea.objects.filter(requerimiento__isnull=True).select_related("proceso", "cargo_ejecuta", "cargo_revisa")  # los requerimientos extraordinarios no son del plan
     f = {k: request.GET.get(k, "") for k in ("proceso", "cargo", "estado", "q")}
     if f["proceso"]:
         qs = qs.filter(proceso_id=_entero(f["proceso"]))
@@ -155,7 +155,7 @@ def tarea_nueva(request):
 
 @con_roles(*EDITA_TAREAS)
 def tarea_editar(request, pk):
-    return _formulario_tarea(request, get_object_or_404(Tarea, pk=pk))
+    return _formulario_tarea(request, get_object_or_404(Tarea, pk=pk, requerimiento__isnull=True))  # un requerimiento no se edita ni se activa como tarea del plan
 
 
 # ---- Procesos --------------------------------------------------------------------------------------------

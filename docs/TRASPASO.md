@@ -109,3 +109,12 @@ Comparadas con el Arqueo de Caja. Probadas en la nube con Playwright (no en Wind
 - Panel del cierre: los indicadores (avance, revisadas, por revisar, pendientes, bloqueadas, atrasadas) van en cajas.
 - Mi día: botones «Día anterior / Día siguiente» (se saltan fines de semana y feriados; no retrocede antes del primer mes abierto) y «Volver a hoy». Un día distinto de hoy muestra sus tareas con su estado, igual que la semana.
 - Pendiente: el manual de usuario tiene capturas antiguas de estas pantallas.
+
+## Gestión de Requerimientos Extraordinarios (04-12-2026, rama `claude/requerimientos-extraordinarios`)
+Pedido de Karla: que cada persona pueda registrar una tarea adicional del mes, pero **solo** por este proceso, con quién lo pidió, fecha de solicitud y fecha de respuesta coordinada.
+- Pantalla nueva: menú Check List → **Requerimientos extraordinarios** (`/checklist/requerimientos/`). Formulario + lista del mes (cada uno ve los suyos; Gerencia, Jefatura y Lectura ven los de todo el equipo).
+- El proceso «Gestión de Requerimientos Extraordinarios» (sigla REX) se crea solo la primera vez, al final del orden. Cada requerimiento es una subtarea `OO-REX.TT.SSS` bajo la tarea «Requerimientos de <mes> <año>», con regla EVENTO y **inactiva en el plan** (no sale en la matriz, la carga, el Excel del plan ni el Mantenedor de tareas), más una sola ocurrencia que vence el día de respuesta coordinada.
+- Límites (servidor): solo perfiles que ejecutan tareas, solo para sí y con un cargo propio del equipo; solicitud no futura; respuesta día hábil, no antes de hoy ni de la solicitud, en un mes abierto. Sin revisor. No se borran. Queda en la bitácora (`requerimiento.creado`).
+- **Cuenta en el cumplimiento (KPI) de la persona** como cualquier tarea.
+- Migración `0020_requerimientos_extraordinarios`. Pruebas: `pruebas/test_requerimientos.py` (19). Probado en la nube con Playwright; no en Windows ni en el servidor.
+- Para llevarlo al servidor: unir la rama a `claude/peaceful-ride-ysf0iw` con aprobación de Karla y correr `deploy/actualizar.sh` (aplica la migración).
